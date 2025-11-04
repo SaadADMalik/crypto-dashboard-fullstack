@@ -7,7 +7,7 @@ class CoinGeckoService:
         self.base_url = settings.COINGECKO_API_URL
         self.client = httpx.AsyncClient(timeout=30.0)
         self.cache = {}
-        self.vanry_id = "vanarchain"
+        self.vanry_id = "vanar-chain"
         
     async def close(self):
         await self.client.aclose()
@@ -22,7 +22,7 @@ class CoinGeckoService:
         try:
             url = f"{self.base_url}/coins/markets"
             params = {
-                "vs_currency": "usdt",
+                "vs_currency": "usd",
                 "order": "market_cap_desc",
                 "per_page": per_page,
                 "page": page,
@@ -48,7 +48,7 @@ class CoinGeckoService:
                     vanry_response = await self.client.get(
                         f"{self.base_url}/coins/markets",
                         params={
-                            "vs_currency": "usdt",
+                            "vs_currency": "usd",
                             "ids": self.vanry_id,
                             "sparkline": True,
                             "price_change_percentage": "24h",
@@ -129,7 +129,7 @@ class CoinGeckoService:
         try:
             url = f"{self.base_url}/coins/{coin_id}/market_chart"
             params = {
-                "vs_currency": "usdt",
+                "vs_currency": "usd",
                 "days": days,
                 "interval": "hourly" if days <= 1 else "daily",
             }
