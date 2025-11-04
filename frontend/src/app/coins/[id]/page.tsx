@@ -1,31 +1,35 @@
 'use client';
 
+import { use } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { coinsApi } from '@/lib/api';
 import { CoinDetail, ChartDataPoint } from '@/types';
 import { Loading } from '@/components/Loading';
 import { Error } from '@/components/Error';
-import { formatCurrency, formatNumber, formatPercentage } from '@/lib/utils';
+import { formatCurrency, formatPercentage } from '@/lib/utils';
 import { TrendingUp, TrendingDown, ArrowLeft } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer } from 'recharts';
 
-export default function CoinDetailPage({ params }: { params: { id: string } }) {
+export default function CoinDetailPage({ params }: { params: Promise<{ id: string }> }) {
+  // Unwrap async params
+  const { id } = use(params);
+
   // Fetch coin details
   const { data: coin, isLoading: coinLoading, error: coinError } = useQuery({
-    queryKey: ['coin', params.id],
+    queryKey: ['coin', id],
     queryFn: async () => {
-      const response = await coinsApi.getById(params.id);
+      const response = await coinsApi.getById(id);
       return response.data as CoinDetail;
     },
   });
 
   // Fetch chart data
   const { data: chartData, isLoading: chartLoading } = useQuery({
-    queryKey: ['chart', params.id],
+    queryKey: ['chart', id],
     queryFn: async () => {
-      const response = await coinsApi.getChart(params.id, 7);
+      const response = await coinsApi.getChart(id, 7);
       return response.data as ChartDataPoint[];
     },
   });
