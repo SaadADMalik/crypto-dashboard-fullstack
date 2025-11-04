@@ -3,6 +3,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from contextlib import asynccontextmanager
 from app.config import settings
 from app.database import create_tables
+from app.routers import coins, portfolio, websocket
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -28,21 +29,21 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# Health check endpoint
+# Health check endpoints
 @app.get("/")
 async def root():
     return {
         "message": "Crypto Dashboard API",
         "status": "running",
-        "version": "1.0.0"
+        "version": "1.0.0",
+        "docs": "/docs"
     }
 
 @app.get("/health")
 async def health_check():
     return {"status": "healthy"}
 
-# Import and include routers here (will be added next)
-# from app.routers import coins, portfolio, websocket
-# app.include_router(coins.router, prefix="/api/coins", tags=["coins"])
-# app.include_router(portfolio.router, prefix="/api/portfolio", tags=["portfolio"])
-# app.include_router(websocket.router, prefix="/ws", tags=["websocket"])
+# Include routers
+app.include_router(coins.router, prefix="/api/coins", tags=["Coins"])
+app.include_router(portfolio.router, prefix="/api/portfolio", tags=["Portfolio"])
+app.include_router(websocket.router, prefix="/ws", tags=["WebSocket"])
